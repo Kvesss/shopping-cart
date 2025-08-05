@@ -3,7 +3,7 @@ FROM maven:3.9.11 AS build
 RUN mkdir /app
 COPY . /app
 WORKDIR /app
-RUN mvn clean package
+RUN mvn clean install
 
 
 FROM openjdk:21-jdk-slim

@@ -8,9 +8,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.shoppingcart.dto.CartItemDto;
+import com.example.shoppingcart.dto.OfferStatsDto;
 import com.example.shoppingcart.dto.ShoppingCartDto;
 import com.example.shoppingcart.service.ShoppingCartService;
 
@@ -66,5 +68,11 @@ public class ShoppingCartController {
         }
         return ResponseEntity.notFound().build();
     }
+
+    @GetMapping("/offers/stats")
+    public ResponseEntity<OfferStatsDto> getStats(@RequestParam String productId, @RequestParam String action, @RequestParam Integer days) {
+        return ResponseEntity.ok(this.cartService.getStats(productId, action, days));
+    }
+
 
 }

@@ -14,6 +14,7 @@ import com.example.shoppingcart.mapper.CartItemMapper;
 import com.example.shoppingcart.model.CartItem;
 import com.example.shoppingcart.model.ShoppingCart;
 import com.example.shoppingcart.model.price.Price;
+import com.example.shoppingcart.repository.OfferTrackingRepository;
 import com.example.shoppingcart.repository.ShoppingCartRepository;
 import com.example.shoppingcart.service.impl.ShoppingCartServiceImpl;
 
@@ -32,13 +33,16 @@ class ShoppingCartServiceTest {
     private ShoppingCartRepository cartRepository;
 
     @Mock
+    private OfferTrackingRepository offerTrackingRepository;
+
+    @Mock
     private ProductCatalogClient productCatalogClient;
 
     private ShoppingCartService shoppingCartService;
 
     @BeforeEach
     void setUp() {
-        this.shoppingCartService = new ShoppingCartServiceImpl(cartRepository, productCatalogClient);
+        this.shoppingCartService = new ShoppingCartServiceImpl(cartRepository, offerTrackingRepository, productCatalogClient);
     }
 
     @Test

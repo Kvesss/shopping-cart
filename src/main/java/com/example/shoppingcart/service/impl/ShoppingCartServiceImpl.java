@@ -7,15 +7,19 @@ import org.springframework.stereotype.Service;
 import com.example.shoppingcart.client.ProductCatalogClient;
 import com.example.shoppingcart.client.dto.ProductDto;
 import com.example.shoppingcart.dto.CartItemDto;
+import com.example.shoppingcart.dto.OfferStatsDto;
 import com.example.shoppingcart.dto.ShoppingCartDto;
 import com.example.shoppingcart.mapper.CartItemMapper;
 import com.example.shoppingcart.mapper.ShoppingCartMapper;
+import com.example.shoppingcart.model.OfferActionEvent;
 import com.example.shoppingcart.model.ShoppingCart;
+import com.example.shoppingcart.repository.OfferTrackingRepository;
 import com.example.shoppingcart.repository.ShoppingCartRepository;
 import com.example.shoppingcart.service.ShoppingCartService;
 
 import feign.FeignException;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
 @Service
@@ -25,11 +29,21 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     private final ShoppingCartRepository shoppingCartRepository;
 
+    private final OfferTrackingRepository offerTrackingRepository;
+
     private final ProductCatalogClient productCatalogClient;
 
-    public ShoppingCartServiceImpl(final ShoppingCartRepository shoppingCartRepository, final ProductCatalogClient productCatalogClient) {
+    public ShoppingCartServiceImpl(final ShoppingCartRepository shoppingCartRepository, final OfferTrackingRepository offerTrackingRepository, final ProductCatalogClient productCatalogClient) {
         this.shoppingCartRepository = shoppingCartRepository;
+        this.offerTrackingRepository = offerTrackingRepository;
         this.productCatalogClient = productCatalogClient;
+    }
+
+    @Override
+    public OfferStatsDto getStats(final String productId, final String action, final Integer days) {
+        Instant since = Instant.now().minus(days, ChronoUnit.DAYS);
+        long count = this.offerTrackingRepository.countByProductIdAndActionAndTimestampBetween(productId, action, since, Instant.now());
+        return new OfferStatsDto(productId, action, count);
     }
 
     @Override
@@ -53,10 +67,12 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         if (shoppingCart.isPresent()) {
             shoppingCart.get().addItem(CartItemMapper.toCartItem(cartItemDto));
             shoppingCart.get().setUpdatedAt(Instant.now());
+            this.logOfferAction(cartItemDto, userId);
             return ShoppingCartMapper.toShoppingCartDto(this.shoppingCartRepository.save(shoppingCart.get()));
         }
         final ShoppingCart newCart = this.createNewCart(userId);
         newCart.addItem(CartItemMapper.toCartItem(cartItemDto));
+        this.logOfferAction(cartItemDto, userId);
         return ShoppingCartMapper.toShoppingCartDto(this.shoppingCartRepository.save(newCart));
     }
 
@@ -89,6 +105,10 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         newCart.setCreatedAt(Instant.now());
         newCart.setUpdatedAt(Instant.now());
         return this.shoppingCartRepository.save(newCart);
+    }
+
+    private void logOfferAction(final CartItemDto cartItemDto, final String userId) { // won't work, we need to know if it's a purchase, out of scope here
+        this.offerTrackingRepository.save(new OfferActionEvent(cartItemDto.productId(), cartItemDto.action(), userId, Instant.now()));
     }
 
 }
