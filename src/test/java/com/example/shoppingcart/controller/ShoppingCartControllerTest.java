@@ -48,7 +48,7 @@ class ShoppingCartControllerTest {
             }
         """;
 
-        mockMvc.perform(post("/api/cart/1/items")
+        mockMvc.perform(post("/api/v1/cart/1/items")
                           .contentType(MediaType.APPLICATION_JSON)
                           .content(json))
                .andExpect(status().isOk());
@@ -66,7 +66,7 @@ class ShoppingCartControllerTest {
             }
         """;
 
-        mockMvc.perform(post("/api/cart/1/items")
+        mockMvc.perform(post("/api/v1/cart/1/items")
                           .contentType(MediaType.APPLICATION_JSON)
                           .content(json))
                .andExpect(status().isBadRequest());
@@ -80,7 +80,7 @@ class ShoppingCartControllerTest {
 
         Mockito.when(shoppingCartService.getCart("1")).thenReturn(cart);
 
-        mockMvc.perform(get("/api/cart/1"))
+        mockMvc.perform(get("/api/v1/cart/1"))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.userId").value("1"))
                .andExpect(jsonPath("$.itemList", hasSize(1)))
@@ -92,7 +92,7 @@ class ShoppingCartControllerTest {
         ShoppingCartDto cart = new ShoppingCartDto("1", List.of(), Instant.now(), Instant.now());
         Mockito.when(shoppingCartService.removeItem("1", "32322")).thenReturn(cart);
 
-        mockMvc.perform(delete("/api/cart/1/items/32322"))
+        mockMvc.perform(delete("/api/v1/cart/1/items/32322"))
                .andExpect(status().isOk());
     }
 
@@ -100,7 +100,7 @@ class ShoppingCartControllerTest {
     void testEvictCartReturns204() throws Exception {
         Mockito.when(shoppingCartService.evictCart("1")).thenReturn(true);
 
-        mockMvc.perform(delete("/api/cart/1/evict"))
+        mockMvc.perform(delete("/api/v1/cart/1/evict"))
                .andExpect(status().isNoContent());
     }
 }

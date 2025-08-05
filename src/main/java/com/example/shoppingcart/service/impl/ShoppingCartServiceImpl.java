@@ -14,6 +14,7 @@ import com.example.shoppingcart.model.ShoppingCart;
 import com.example.shoppingcart.repository.ShoppingCartRepository;
 import com.example.shoppingcart.service.ShoppingCartService;
 
+import feign.FeignException;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -34,8 +35,13 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     @Override
     public ShoppingCartDto getCart(final String userId) {
         final Optional<ShoppingCart> shoppingCart = this.shoppingCartRepository.findByUserId(userId);
-        ProductDto productDto = this.productCatalogClient.getProduct(userId);   // Do something
-        logger.info("Calling Product Catalog service. Result is {}", productDto.toString());
+        try {
+            ProductDto productDto = this.productCatalogClient.getProduct(userId);   // Do something
+            logger.info("Calling Product Catalog service.");
+        } catch (final FeignException exception) {
+            logger.error("Feign Exception encountered {}", exception.getMessage());
+        }
+
         return shoppingCart.map(ShoppingCartMapper::toShoppingCartDto)
                            .orElseGet(() -> ShoppingCartMapper.toShoppingCartDto(this.createNewCart(userId)));
 
