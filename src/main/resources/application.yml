@@ -1,9 +1,30 @@
+api:
+  version: v1
 server:
   port:
     8080
 spring:
   application:
-    name: productcatalog
+    name: shoppingcart
   data:
     mongodb:
       uri: mongodb://localhost:27017/cart-db
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+resilience4j.retry:
+  instances:
+    productCatalog:
+      maxAttempts: 3
+      waitDuration: 500ms
+
+resilience4j.circuitbreaker:
+  instances:
+    productCatalog:
+      slidingWindowSize: 5
+      failureRateThreshold: 50
+      waitDurationInOpenState: 10s
