@@ -1,5 +1,8 @@
 package com.example.shoppingcart.controller;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -34,6 +37,7 @@ public class ShoppingCartController {
     @ApiResponse(responseCode = "200", description = "Cart found")
     @ApiResponse(responseCode = "404", description = "Cart not found")  // TODO implement more detailed exception handling
     @ApiResponse(responseCode = "500", description = "Internal Server Error")
+    @Cacheable(value = "shopping_cart", key = "#shopping_cart.userId")
     @GetMapping("/{userId}")
     public ResponseEntity<ShoppingCartDto> getCart(@PathVariable String userId) {
         return ResponseEntity.ok(cartService.getCart(userId));
@@ -42,6 +46,7 @@ public class ShoppingCartController {
     @Operation(summary = "Add item to the cart")
     @ApiResponse(responseCode = "201", description = "Item added")
     @ApiResponse(responseCode = "500", description = "Internal Server Error")
+    @CachePut(value = "shopping_cart", key = "#shopping_cart.userId")
     @PostMapping("/{userId}/items")
     public ResponseEntity<ShoppingCartDto> addItem(@PathVariable String userId, @Valid @RequestBody CartItemDto item) {
         return ResponseEntity.ok(cartService.addItem(userId, item));
@@ -59,6 +64,7 @@ public class ShoppingCartController {
     @ApiResponse(responseCode = "204", description = "Cart evicted")
     @ApiResponse(responseCode = "404", description = "Cart was not found")
     @ApiResponse(responseCode = "500", description = "Internal Server Error")
+    @CacheEvict(value = "shopping_cart", key = "#shopping_cart.userId")
     @DeleteMapping("/{userId}/evict")
     public ResponseEntity<HttpStatus> evictCart(@PathVariable String userId) {
         if (this.cartService.evictCart(userId)) {

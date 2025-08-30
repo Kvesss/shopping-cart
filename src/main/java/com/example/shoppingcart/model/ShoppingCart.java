@@ -3,12 +3,13 @@ package com.example.shoppingcart.model;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.io.Serializable;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
 @Document(collection = "shopping_cart")
-public class ShoppingCart {
+public class ShoppingCart implements Serializable {
 
     @Id
     private String userId;
