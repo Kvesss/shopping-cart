@@ -13,10 +13,12 @@ spring:
 #      host: localhost
 #      port: 6379
   cache:
-    type: redis
+    type: redis       # tells Spring Boot to use Redis for @Cacheable etc.
   redis:
-    host: 192.168.99.100
+    host: redis       # must match service name in docker-compose
     port: 6379
+    timeout: 2000ms   # 2s timeout
+
 
 redis:
   timeout: 2000
@@ -42,3 +44,9 @@ resilience4j.circuitbreaker:
       slidingWindowSize: 5
       failureRateThreshold: 50
       waitDurationInOpenState: 10s
+
+# Optional logging to debug cache
+logging:
+  level:
+    org.springframework.cache: DEBUG
+    org.springframework.data.redis: DEBUG
